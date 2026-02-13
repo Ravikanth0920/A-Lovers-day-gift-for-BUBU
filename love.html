@@ -1,0 +1,1599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>💕 WILL YOU MARRY ME? • 3 YEARS OF LOVE 💕</title>
+    
+    <!-- Three.js, GSAP, Howler.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/howler/2.2.3/howler.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&family=Dancing+Script:wght@700&family=Patrick+Hand&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Quicksand', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        /* 3D Background */
+        #canvas-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        /* ===== LOGIN SCREEN ===== */
+        #login-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            transition: opacity 1s ease;
+        }
+
+        .login-card {
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(20px);
+            padding: 3rem 2.5rem;
+            border-radius: 35px;
+            border: 3px solid rgba(255, 255, 255, 0.8);
+            max-width: 420px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.3), 0 0 80px rgba(255,255,255,0.1);
+        }
+
+        .login-card h1 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 3rem;
+            margin-bottom: 0.5rem;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.2);
+        }
+
+        .login-card h2 {
+            font-size: 1.3rem;
+            margin-bottom: 2.5rem;
+            opacity: 0.95;
+            font-weight: 600;
+        }
+
+        .login-input {
+            width: 100%;
+            padding: 18px 25px;
+            border: none;
+            border-radius: 50px;
+            background: rgba(255, 255, 255, 0.35);
+            color: white;
+            font-size: 1.2rem;
+            text-align: center;
+            border: 2px solid transparent;
+            transition: 0.3s;
+            margin-bottom: 1.5rem;
+            font-weight: 600;
+        }
+
+        .login-input:focus {
+            outline: none;
+            border-color: white;
+            background: rgba(255, 255, 255, 0.45);
+            box-shadow: 0 5px 20px rgba(255,255,255,0.3);
+        }
+
+        .login-input::placeholder {
+            color: rgba(255, 255, 255, 0.85);
+        }
+
+        .login-btn {
+            background: white;
+            color: #f5576c;
+            border: none;
+            padding: 18px 45px;
+            border-radius: 50px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.25);
+        }
+
+        .login-btn:hover {
+            transform: scale(1.08) translateY(-2px);
+            box-shadow: 0 12px 35px rgba(0,0,0,0.35);
+        }
+
+        /* ===== GAME CONTAINER ===== */
+        #game-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 2;
+            display: none;
+            overflow: hidden;
+        }
+
+        /* ===== HEADER ===== */
+        .game-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 75px;
+            background: linear-gradient(135deg, rgba(245, 87, 108, 0.95), rgba(240, 147, 251, 0.95));
+            backdrop-filter: blur(15px);
+            border-bottom: 3px solid rgba(255, 255, 255, 0.6);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 25px;
+            z-index: 100;
+            box-shadow: 0 4px 25px rgba(0,0,0,0.2);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .header-left span {
+            font-size: 2rem;
+        }
+
+        #level-name {
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        .level-badges {
+            display: flex;
+            gap: 10px;
+        }
+
+        .badge {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.25);
+            border: 3px solid rgba(255, 255, 255, 0.6);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.3rem;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .badge.active {
+            background: white;
+            color: #f5576c;
+            transform: scale(1.15);
+            box-shadow: 0 0 25px rgba(255,255,255,0.8);
+        }
+
+        .badge.completed {
+            background: #4cd964;
+            color: white;
+            border-color: white;
+        }
+
+        /* ===== FOOTER ===== */
+        .game-footer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 75px;
+            background: linear-gradient(135deg, rgba(245, 87, 108, 0.95), rgba(240, 147, 251, 0.95));
+            backdrop-filter: blur(15px);
+            border-top: 3px solid rgba(255, 255, 255, 0.6);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 25px;
+            z-index: 100;
+            box-shadow: 0 -4px 25px rgba(0,0,0,0.2);
+        }
+
+        .song-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .song-title {
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .song-artist {
+            font-size: 0.9rem;
+            opacity: 0.85;
+        }
+
+        .music-controls {
+            display: flex;
+            gap: 15px;
+        }
+
+        .music-btn {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            border: 2px solid white;
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: 0.3s;
+            font-size: 1.1rem;
+        }
+
+        .music-btn:hover {
+            background: white;
+            color: #f5576c;
+            transform: scale(1.15);
+            box-shadow: 0 5px 20px rgba(255,255,255,0.4);
+        }
+
+        /* ===== GAME LEVELS ===== */
+        .level {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 90px 15px 90px 15px;
+            overflow-y: auto;
+            background: rgba(0, 0, 0, 0.25);
+            backdrop-filter: blur(8px);
+        }
+
+        .level.hidden {
+            display: none;
+        }
+
+        /* ===== GAME CARDS ===== */
+        .game-card {
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(20px);
+            padding: 2.5rem;
+            border-radius: 35px;
+            border: 3px solid rgba(255, 255, 255, 0.7);
+            max-width: 700px;
+            width: 100%;
+            max-height: calc(100vh - 180px);
+            overflow-y: auto;
+            text-align: center;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.3), 0 0 100px rgba(255,255,255,0.1);
+            animation: cardFloat 4s ease-in-out infinite;
+        }
+
+        .game-card::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .game-card::-webkit-scrollbar-track {
+            background: rgba(255,255,255,0.15);
+            border-radius: 10px;
+        }
+
+        .game-card::-webkit-scrollbar-thumb {
+            background: rgba(255,255,255,0.6);
+            border-radius: 10px;
+        }
+
+        @keyframes cardFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+
+        .game-title {
+            font-family: 'Dancing Script', cursive;
+            font-size: 2.8rem;
+            margin-bottom: 1.5rem;
+            color: white;
+            text-shadow: 3px 3px 8px rgba(0,0,0,0.3);
+        }
+
+        /* ===== PROPOSAL TEXT ===== */
+        .proposal-text {
+            font-size: 1.25rem;
+            margin: 30px 0;
+            line-height: 1.9;
+            text-align: left;
+            padding: 25px;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 25px;
+            border-left: 6px solid white;
+            font-style: italic;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .proposal-text p {
+            margin-bottom: 18px;
+        }
+
+        .proposal-text .highlight {
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.8rem;
+            color: #fff5e6;
+            text-align: center;
+            margin: 25px 0;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .proposal-buttons {
+            display: flex;
+            gap: 25px;
+            justify-content: center;
+            margin: 35px 0;
+            flex-wrap: wrap;
+        }
+
+        .yes-btn {
+            background: #4cd964;
+            border: 3px solid white;
+            padding: 18px 50px;
+            border-radius: 50px;
+            font-size: 1.6rem;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 8px 25px rgba(76, 217, 100, 0.5);
+        }
+
+        .no-btn {
+            background: #ff3b30;
+            border: 3px solid white;
+            padding: 18px 50px;
+            border-radius: 50px;
+            font-size: 1.6rem;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+            transition: 0.3s;
+            position: relative;
+            box-shadow: 0 8px 25px rgba(255, 59, 48, 0.5);
+        }
+
+        .yes-btn:hover {
+            transform: scale(1.12);
+            box-shadow: 0 12px 35px rgba(76, 217, 100, 0.7);
+        }
+
+        /* ===== MEMORY GRID (9 PHOTOS - BLURRED) ===== */
+        .memory-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin: 25px 0;
+            max-width: 480px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .memory-card {
+            aspect-ratio: 1;
+            background: linear-gradient(145deg, #ffb8c6, #ff8da1);
+            border: 3px solid white;
+            border-radius: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: 0.3s;
+            font-size: 2rem;
+            overflow: hidden;
+            position: relative;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+        }
+
+        .memory-card::before {
+            content: "";
+            display: none;
+        }
+
+        .memory-card.flipped {
+            background: white;
+            transform: scale(0.97);
+            box-shadow: 0 0 40px rgba(255, 215, 0, 0.8);
+        }
+
+        .memory-card.matched {
+            background: #4cd964;
+            border-color: white;
+            cursor: default;
+            animation: correctPop 0.6s;
+            box-shadow: 0 0 40px rgba(76, 217, 100, 0.8);
+        }
+
+        .memory-card.wrong {
+            animation: wrongShake 0.6s;
+            background: #ff3b30;
+        }
+
+        .memory-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            position: relative;
+            z-index: 3;
+            filter: blur(12px);
+            transition: filter 0.3s;
+        }
+
+        .memory-card.flipped img {
+            filter: blur(12px);
+        }
+
+        .memory-card.matched img {
+            filter: blur(0px);
+        }
+
+        @keyframes correctPop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.15); box-shadow: 0 0 60px gold; }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes wrongShake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-12px); }
+            50% { transform: translateX(12px); }
+            75% { transform: translateX(-8px); }
+        }
+
+        /* ===== PLACE PUZZLE - SINGLE IMAGES (4 total, blurred) ===== */
+        .place-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin: 25px 0;
+            max-width: 450px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .place-card {
+            aspect-ratio: 1;
+            background: linear-gradient(145deg, #a8e6cf, #d4edf5);
+            border: 3px solid white;
+            border-radius: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: 0.3s;
+            overflow: hidden;
+            position: relative;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+        }
+
+        .place-card::before {
+            content: "";
+            display: none;
+        }
+
+        .place-card.flipped::before {
+            display: none;
+        }
+
+        .place-card.flipped {
+            background: white;
+            transform: scale(0.95);
+            box-shadow: 0 0 40px rgba(255, 215, 0, 0.8);
+        }
+
+        .place-card.matched {
+            background: #ff9f43;
+            border-color: white;
+            cursor: default;
+            animation: correctPop 0.6s;
+            box-shadow: 0 0 40px rgba(255, 159, 67, 0.8);
+        }
+
+        .place-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            position: relative;
+            z-index: 3;
+            filter: blur(12px);
+            transition: filter 0.3s;
+        }
+
+        .place-card.flipped img {
+            filter: blur(12px);
+        }
+
+        .place-card.matched img {
+            filter: blur(0px);
+        }
+
+        /* ===== RING GAME ===== */
+        .ring-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            max-width: 380px;
+            margin: 35px auto;
+        }
+
+        .ring-box {
+            aspect-ratio: 1;
+            background: rgba(255, 255, 255, 0.25);
+            border: 3px solid white;
+            border-radius: 25px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 3rem;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+        }
+
+        .ring-box:hover {
+            background: rgba(255, 255, 255, 0.35);
+            transform: scale(0.95);
+        }
+
+        .ring-box.open {
+            background: #4cd964;
+            transform: scale(1.08);
+        }
+
+        .ring-box.found {
+            animation: ringFound 1.2s infinite;
+        }
+
+        @keyframes ringFound {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 25px gold; }
+            50% { transform: scale(1.15); box-shadow: 0 0 60px gold; }
+        }
+
+        @keyframes ringHint {
+            0%, 100% { 
+                transform: scale(1); 
+                box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+                border-color: white;
+            }
+            50% { 
+                transform: scale(1.1); 
+                box-shadow: 0 0 40px gold, 0 0 80px rgba(255, 215, 0, 0.6);
+                border-color: gold;
+            }
+        }
+
+        /* ===== PROGRESS COUNTERS ===== */
+        .counter {
+            background: rgba(255, 255, 255, 0.25);
+            padding: 12px 30px;
+            border-radius: 50px;
+            display: inline-block;
+            margin: 20px 0;
+            border: 2px solid white;
+            font-size: 1.25rem;
+            font-weight: 600;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        /* ===== FINALE ===== */
+        #finale {
+            background: linear-gradient(135deg, rgba(240, 147, 251, 0.3), rgba(245, 87, 108, 0.3));
+        }
+
+        .finale-text {
+            font-size: 1.3rem;
+            line-height: 2.1;
+            margin: 30px 0;
+            text-align: left;
+            padding: 25px;
+            background: rgba(255, 255, 255, 0.25);
+            border-radius: 25px;
+            max-height: 420px;
+            overflow-y: auto;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        /* ===== BUTTONS ===== */
+        .action-btn {
+            background: white;
+            color: #f5576c;
+            border: none;
+            padding: 15px 35px;
+            border-radius: 50px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            margin: 12px;
+            border: 2px solid transparent;
+            box-shadow: 0 5px 20px rgba(255,255,255,0.3);
+        }
+
+        .action-btn:hover {
+            transform: scale(1.08) translateY(-2px);
+            box-shadow: 0 12px 35px rgba(255, 255, 255, 0.4);
+            border-color: white;
+            background: rgba(255,255,255,0.2);
+            color: white;
+        }
+
+        /* ===== ROSE PETALS - SMOOTH FALLING ===== */
+        .rose-blast {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9999;
+            overflow: hidden;
+        }
+        
+        .rose-petal {
+            position: absolute;
+            top: -50px;
+            animation: petalFall linear forwards;
+            transform-origin: center;
+            opacity: 0.9;
+        }
+        
+        @keyframes petalFall {
+            0% {
+                top: -50px;
+                opacity: 0;
+                transform: translateX(0) rotate(0deg);
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                top: 100vh;
+                opacity: 0;
+                transform: translateX(var(--drift, 0px)) rotate(var(--rotation, 360deg));
+            }
+        }
+
+        /* ===== MESSAGE POPUP ===== */
+        .message-popup {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            color: #f5576c;
+            padding: 25px 50px;
+            border-radius: 50px;
+            font-size: 1.6rem;
+            font-weight: bold;
+            z-index: 2000;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.4);
+            animation: messagePop 2.2s forwards;
+            text-align: center;
+            max-width: 85%;
+        }
+
+        @keyframes messagePop {
+            0% { opacity: 0; transform: translate(-50%, -30%); }
+            20% { opacity: 1; transform: translate(-50%, -50%); }
+            80% { opacity: 1; transform: translate(-50%, -50%); }
+            100% { opacity: 0; transform: translate(-50%, -70%); }
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 500px) {
+            .game-title { font-size: 2.2rem; }
+            .proposal-text { font-size: 1.05rem; }
+            .yes-btn, .no-btn { padding: 15px 30px; font-size: 1.3rem; }
+            .memory-grid { gap: 10px; }
+            .place-grid { gap: 15px; }
+            .badge { width: 40px; height: 40px; font-size: 1.1rem; }
+            .login-card h1 { font-size: 2.5rem; }
+        }
+
+        /* ===== ERROR MESSAGE ===== */
+        #error-message {
+            color: white;
+            margin-top: 18px;
+            font-size: 1.15rem;
+            display: none;
+            font-weight: 600;
+        }
+
+        /* ===== PLACE HINT ===== */
+        .place-hint {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 15px 25px;
+            border-radius: 20px;
+            margin: 20px 0;
+            font-size: 1.15rem;
+            font-weight: 600;
+            border: 2px solid rgba(255,255,255,0.5);
+        }
+    </style>
+</head>
+<body>
+    <div id="canvas-container"></div>
+
+    <!-- LOGIN SCREEN -->
+    <div id="login-screen">
+        <div class="login-card">
+            <h1>💕 Our Love Story 💕</h1>
+            <h2>3 Years of Beautiful Memories</h2>
+            <input type="password" id="password-input" class="login-input" placeholder="Enter our date (DDMMYYYY)" maxlength="8">
+            <button class="login-btn" onclick="checkPassword()">Open My Heart 💝</button>
+            <div id="error-message">🌸 That's not our special day, love! 🌸</div>
+        </div>
+    </div>
+
+    <!-- GAME CONTAINER -->
+    <div id="game-container">
+        <!-- HEADER -->
+        <div class="game-header">
+            <div class="header-left">
+                <span>💕</span>
+                <span id="level-name">The Proposal</span>
+            </div>
+            <div class="level-badges">
+                <div class="badge active" id="badge1">1</div>
+                <div class="badge" id="badge2">2</div>
+                <div class="badge" id="badge3">3</div>
+                <div class="badge" id="badge4">4</div>
+            </div>
+        </div>
+
+        <!-- FOOTER -->
+        <div class="game-footer">
+            <div class="song-info">
+                <span class="song-title" id="currentSong">Love Song Playing</span>
+                <span class="song-artist">Our Beautiful Journey 💜</span>
+            </div>
+            <div class="music-controls">
+                <div class="music-btn" onclick="toggleMusic()"><i class="fas fa-play" id="musicIcon"></i></div>
+                <div class="music-btn" onclick="nextSong()"><i class="fas fa-forward"></i></div>
+            </div>
+        </div>
+
+        <!-- LEVEL 1 - PROPOSAL -->
+        <div id="level1" class="level">
+            <div class="game-card">
+                <div class="game-title">💍 My Love, Will You Marry Me? 💍</div>
+                
+                <div class="proposal-text">
+                    <p>Three years ago, I found more than a girlfriend — I found my best friend, my peace, and my home.</p>
+                    
+                    <p>Every day with you has made my life brighter, softer, and more meaningful. You've seen me at my best and my worst, and you've loved me through all of it.</p>
+                    
+                    <p>I don't just want more Valentine's Days with you…</p>
+                    
+                    <div class="highlight">I want forever with you.</div>
+                    
+                    <p style="text-align: center; font-size: 1.5rem; margin-top: 25px;">Will you marry me?</p>
+                </div>
+                
+                <div class="proposal-buttons">
+                    <button class="yes-btn" onclick="sayYes()">YES! 💝</button>
+                    <button class="no-btn" id="noBtn" onclick="sayNo()" onmouseover="runAway()">No 🥺</button>
+                </div>
+                
+                <div class="counter">
+                    Times you hesitated: <span id="noCount">0</span>
+                </div>
+                
+                <div id="proposalMessage" style="margin-top: 25px; font-style: italic; font-size: 1.2rem;">
+                    💕 Three years of loving you... 💕
+                </div>
+            </div>
+        </div>
+
+        <!-- LEVEL 2 - 9 MEMORIES (BLURRED) -->
+        <div id="level2" class="level hidden">
+            <div class="game-card">
+                <div class="game-title">📸 Our 3 Year Journey</div>
+                <p style="margin-bottom: 15px; font-size: 1.15rem;">Find our memories in order 1 → 9<br>(Look through the blur to find each memory in sequence)</p>
+                <div class="memory-grid" id="memoryGrid"></div>
+                <div class="counter" id="memoryCounter">Next: Memory #1</div>
+                <button class="action-btn" onclick="checkMemoryWin()">Continue ➡️</button>
+            </div>
+        </div>
+
+        <!-- LEVEL 3 - MUMBAI PLACES (4 images, match 2 pairs) -->
+        <div id="level3" class="level hidden">
+            <div class="game-card">
+                <div class="game-title">📍 Our Mumbai Moments</div>
+                <p style="margin-bottom: 10px; font-size: 1.15rem;">Match the same locations! Find where we both were together!</p>
+                <div class="place-hint">Hint: Match my photo with yours from the same place 👀</div>
+                <div class="place-grid" id="placeGrid"></div>
+                <div class="counter" id="placeCounter">Pairs Found: 0/2</div>
+                <button class="action-btn" onclick="checkPlaceWin()">Continue ➡️</button>
+            </div>
+        </div>
+
+        <!-- LEVEL 4 - FIND THE RING -->
+        <div id="level4" class="level hidden">
+            <div class="game-card">
+                <div class="game-title">💍 Find the Engagement Ring</div>
+                <p style="font-size: 1.15rem; margin-bottom: 15px;">I've hidden our ring somewhere... can you find it? 🥰</p>
+                <p style="font-size: 1rem; font-style: italic; opacity: 0.9;">3 chances for 3 beautiful years together 💕</p>
+                <div class="ring-grid" id="ringGrid"></div>
+                <div class="counter" id="ringCounter">Attempts: 3/3 ❤️</div>
+                <div id="ringMessage" style="margin-top: 18px; font-size: 1.15rem; min-height: 50px;">Choose a box, my love! One has our forever inside... 💝</div>
+            </div>
+        </div>
+
+        <!-- FINALE -->
+        <div id="finale" class="level hidden">
+            <div class="game-card">
+                <div class="game-title">🎉 SHE SAID YES! 🎉</div>
+                <div class="finale-text" id="finalMessage"></div>
+                <button class="action-btn" onclick="celebrateRoseBlast()">💕 Celebrate Our Love! 🌹</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ===== CONFIGURATION =====
+        const ANNIVERSARY_DATE = "14032023"; // CHANGE THIS TO YOUR DATE (DDMMYYYY)!
+        
+        // ===== LOVE SONGS =====
+       const LOVE_SONGS = [
+    { name: "Perfect – Ed Sheeran 💍", url: "music/perfect.mp3" },
+    { name: "A Thousand Years – Christina Perri 💖", url: "music/A Thousand Years.mp3" },
+    { name: "Until I Found You – Stephen Sanchez 🌹", url: "music/Until_I_Found_You.mp3" }
+];
+
+
+        // ===== GAME STATE =====
+        let currentLevel = 1;
+        let noClickCount = 0;
+        let yesClicked = false;
+        let matchedPairs = 0;
+        let nextMemoryNumber = 1;
+        let correctPlacesFound = 0;
+        let ringAttempts = 3;
+        let ringFound = false;
+        let ringPosition = 0;
+        
+        // Memory game state
+        let memoryCards = [];
+        let memoryOrder = [];
+        
+        // Place game state - 4 images in 2 pairs, matching game
+        let placeCards = [];
+        let flippedPlaces = [];
+        let canFlipPlace = true;
+
+        // ===== MUSIC SYSTEM =====
+        let currentSongIndex = 0;
+        let isPlaying = false;
+        let music = null;
+
+        function initMusic() {
+            if (music) {
+                music.unload();
+            }
+            music = new Howl({
+                src: [LOVE_SONGS[currentSongIndex].url],
+                loop: true,
+                volume: 0.5,
+                html5: true
+            });
+        }
+
+        function toggleMusic() {
+            if (!music) initMusic();
+            if (isPlaying) {
+                music.pause();
+                document.getElementById('musicIcon').className = 'fas fa-play';
+            } else {
+                music.play();
+                document.getElementById('musicIcon').className = 'fas fa-pause';
+            }
+            isPlaying = !isPlaying;
+        }
+
+        function nextSong() {
+            currentSongIndex = (currentSongIndex + 1) % LOVE_SONGS.length;
+            if (music) {
+                music.stop();
+                music.unload();
+            }
+            music = new Howl({
+                src: [LOVE_SONGS[currentSongIndex].url],
+                loop: true,
+                volume: 0.5,
+                html5: true
+            });
+            document.getElementById('currentSong').innerHTML = LOVE_SONGS[currentSongIndex].name;
+            if (isPlaying) music.play();
+        }
+
+        // ===== PASSWORD CHECK =====
+        function checkPassword() {
+            const pwd = document.getElementById('password-input').value;
+            if (pwd === ANNIVERSARY_DATE) {
+                createExplosion(60);
+                gsap.to('#login-screen', {
+                    opacity: 0,
+                    duration: 1.2,
+                    onComplete: () => {
+                        document.getElementById('login-screen').style.display = 'none';
+                        document.getElementById('game-container').style.display = 'block';
+                        initMusic();
+                        setTimeout(() => toggleMusic(), 1000);
+                        showMessage('💕 Welcome, my love! 3 years with you! 💕');
+                    }
+                });
+            } else {
+                document.getElementById('error-message').style.display = 'block';
+                gsap.to('#error-message', { scale: 1.2, repeat: 2, yoyo: true, duration: 0.3 });
+            }
+        }
+
+        // ===== LEVEL 1 - PROPOSAL =====
+        function runAway() {
+            if (yesClicked) return;
+            const noBtn = document.getElementById('noBtn');
+            gsap.to(noBtn, {
+                x: Math.random() * 300 - 150,
+                y: Math.random() * 200 - 100,
+                rotation: Math.random() * 360,
+                duration: 0.3
+            });
+        }
+
+        function sayNo() {
+            if (yesClicked) return;
+            noClickCount++;
+            document.getElementById('noCount').innerHTML = noClickCount;
+            
+            const messages = [
+                '🥺 Please reconsider, my love...',
+                '🥺 This makes me sad... say YES please?',
+                '🥺 I have 9 precious memories to show you!',
+                '🥺 Don\'t break my heart, darling!'
+            ];
+            
+            document.getElementById('proposalMessage').innerHTML = messages[Math.floor(Math.random() * messages.length)];
+            createFloatingEmoji('🥺');
+        }
+
+        function sayYes() {
+            if (yesClicked) return;
+            yesClicked = true;
+            createExplosion(100);
+            document.getElementById('proposalMessage').innerHTML = '💕 YES! You made me the happiest! 💕';
+            
+            document.getElementById('badge1').classList.remove('active');
+            document.getElementById('badge1').classList.add('completed');
+            document.getElementById('badge2').classList.add('active');
+            document.getElementById('level-name').innerHTML = 'Level 2: Our Journey';
+            
+            setTimeout(() => {
+                document.getElementById('level1').classList.add('hidden');
+                document.getElementById('level2').classList.remove('hidden');
+                initMemoryGame();
+            }, 1800);
+        }
+
+        // ===== LEVEL 2 - 9 MEMORIES (BLURRED) =====
+        function initMemoryGame() {
+            memoryCards = [];
+            memoryOrder = [];
+            
+            for (let i = 1; i <= 9; i++) {
+                memoryOrder.push(i);
+            }
+            
+            // Shuffle
+            for (let i = memoryOrder.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [memoryOrder[i], memoryOrder[j]] = [memoryOrder[j], memoryOrder[i]];
+            }
+            
+            // Create cards
+            for (let i = 0; i < 9; i++) {
+                let ordinal = memoryOrder[i] + '';
+                if (memoryOrder[i] === 1) ordinal = '1st';
+                else if (memoryOrder[i] === 2) ordinal = '2nd';
+                else if (memoryOrder[i] === 3) ordinal = '3rd';
+                else ordinal = memoryOrder[i] + 'th';
+                
+                memoryCards.push({
+                    actualNumber: memoryOrder[i],
+                    revealed: false,
+                    matched: false,
+                    img: `images/${ordinal}_picofus.png`
+                });
+            }
+            
+            nextMemoryNumber = 1;
+            matchedPairs = 0;
+            document.getElementById('memoryCounter').innerHTML = `Next: Memory #1`;
+            renderMemoryGrid();
+        }
+
+        function renderMemoryGrid() {
+            const grid = document.getElementById('memoryGrid');
+            grid.innerHTML = '';
+            
+            memoryCards.forEach((card, index) => {
+                const cardDiv = document.createElement('div');
+                cardDiv.className = `memory-card ${card.matched ? 'matched' : card.revealed ? 'flipped' : ''}`;
+                cardDiv.setAttribute('data-index', index);
+                
+                const img = document.createElement('img');
+                img.src = card.img;
+                img.alt = `Memory ${card.actualNumber}`;
+                
+                img.onerror = function() {
+                    console.error('Failed to load image:', card.img);
+                    // Try alternate path without 'images/' prefix
+                    if (card.img.startsWith('images/')) {
+                        img.src = card.img.replace('images/', '');
+                    }
+                };
+                
+                img.onload = function() {
+                    cardDiv.innerHTML = '';
+                    cardDiv.appendChild(img);
+                };
+                
+                cardDiv.appendChild(img);
+                cardDiv.onclick = () => revealMemoryCard(index, cardDiv);
+                grid.appendChild(cardDiv);
+            });
+        }
+
+        function revealMemoryCard(index, element) {
+            const card = memoryCards[index];
+            
+            if (card.matched || card.revealed) return;
+            
+            if (card.actualNumber === nextMemoryNumber) {
+                card.revealed = true;
+                card.matched = true;
+                element.classList.add('matched');
+                
+                matchedPairs++;
+                nextMemoryNumber++;
+                
+                document.getElementById('memoryCounter').innerHTML = nextMemoryNumber <= 9 ? `Next: Memory #${nextMemoryNumber}` : 'Complete! 🎉';
+                
+                createFloatingEmoji('✅');
+                showMessage(`✅ You found memory #${card.actualNumber}!`);
+                
+                if (matchedPairs === 9) {
+                    showMessage('🎉 YOU WON, MY LOVE! All 9 memories found! 🎉');
+                }
+            } else {
+                element.classList.add('wrong');
+                setTimeout(() => {
+                    element.classList.remove('wrong');
+                }, 600);
+                
+                const messages = [
+                    '❌ Not this one, sweetheart!',
+                    '❌ Try again! Looking for #' + nextMemoryNumber,
+                    '❌ That\'s memory #' + card.actualNumber + ', we need #' + nextMemoryNumber,
+                    '❌ Keep trying, my love!'
+                ];
+                
+                showMessage(messages[Math.floor(Math.random() * messages.length)]);
+                createFloatingEmoji('❌');
+            }
+        }
+
+        function checkMemoryWin() {
+            if (matchedPairs === 9) {
+                showMessage('🎉 YOU WON, MY LOVE! 🎉');
+                createExplosion(80);
+                
+                document.getElementById('badge2').classList.remove('active');
+                document.getElementById('badge2').classList.add('completed');
+                document.getElementById('badge3').classList.add('active');
+                document.getElementById('level-name').innerHTML = 'Level 3: Mumbai Places';
+                
+                setTimeout(() => {
+                    document.getElementById('level2').classList.add('hidden');
+                    document.getElementById('level3').classList.remove('hidden');
+                    initPlaceGame();
+                }, 1800);
+            } else {
+                showMessage(`💕 Find memory #${nextMemoryNumber} next! 💕`);
+            }
+        }
+
+        // ===== LEVEL 3 - MUMBAI PLACES (Match pairs - same location) =====
+        function initPlaceGame() {
+            placeCards = [];
+            
+            // Create 2 pairs (4 cards total) - matching game
+            // Pair 1: gamepuzzle1_Me.png and gamepuzzle1_MyGF.png
+            // Pair 2: gamepuzzle2_Me.png and gamepuzzle2_MyGF.png
+            placeCards = [
+                { id: 1, placeId: 1, type: 'me', matched: false, flipped: false, img: 'images/gamepuzzle1_Me.png' },
+                { id: 2, placeId: 1, type: 'gf', matched: false, flipped: false, img: 'images/gamepuzzle1_MyGF.png' },
+                { id: 3, placeId: 2, type: 'me', matched: false, flipped: false, img: 'images/gamepuzzle2_Me.png' },
+                { id: 4, placeId: 2, type: 'gf', matched: false, flipped: false, img: 'images/gamepuzzle2_MyGF.png' }
+            ];
+            
+            // Shuffle
+            for (let i = placeCards.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [placeCards[i], placeCards[j]] = [placeCards[j], placeCards[i]];
+            }
+            
+            correctPlacesFound = 0;
+            flippedPlaces = [];
+            canFlipPlace = true;
+            document.getElementById('placeCounter').innerHTML = `Pairs Found: 0/2`;
+            renderPlaceGrid();
+        }
+
+        function renderPlaceGrid() {
+            const grid = document.getElementById('placeGrid');
+            grid.innerHTML = '';
+            
+            placeCards.forEach((card, index) => {
+                const cardDiv = document.createElement('div');
+                cardDiv.className = `place-card ${card.flipped ? 'flipped' : ''} ${card.matched ? 'matched' : ''}`;
+                cardDiv.setAttribute('data-index', index);
+                
+                const img = document.createElement('img');
+                img.src = card.img;
+                img.alt = `Place ${card.placeId}`;
+                
+                img.onerror = function() {
+                    console.error('Failed to load place image:', card.img);
+                    // Try alternate path without 'images/' prefix
+                    if (card.img.startsWith('images/')) {
+                        img.src = card.img.replace('images/', '');
+                    }
+                };
+                
+                img.onload = function() {
+                    cardDiv.innerHTML = '';
+                    cardDiv.appendChild(img);
+                };
+                
+                cardDiv.appendChild(img);
+                cardDiv.onclick = () => flipPlaceCard(index);
+                grid.appendChild(cardDiv);
+            });
+        }
+
+        function flipPlaceCard(index) {
+            const card = placeCards[index];
+            
+            // Can't flip if: already matched, already flipped, or 2 cards are already flipped
+            if (!canFlipPlace || card.matched || card.flipped || flippedPlaces.length >= 2) return;
+            
+            // Flip the card
+            card.flipped = true;
+            flippedPlaces.push(index);
+            renderPlaceGrid();
+            
+            // If 2 cards are flipped, check for match
+            if (flippedPlaces.length === 2) {
+                canFlipPlace = false;
+                
+                const card1 = placeCards[flippedPlaces[0]];
+                const card2 = placeCards[flippedPlaces[1]];
+                
+                // Check if same location (same placeId but different type - Me vs MyGF)
+                if (card1.placeId === card2.placeId && card1.type !== card2.type) {
+                    // MATCH!
+                    setTimeout(() => {
+                        card1.matched = true;
+                        card2.matched = true;
+                        correctPlacesFound++;
+                        
+                        document.getElementById('placeCounter').innerHTML = `Pairs Found: ${correctPlacesFound}/2`;
+                        showMessage(`📍 Perfect match! We were both here together! 📍`);
+                        createFloatingEmoji('✅');
+                        
+                        flippedPlaces = [];
+                        canFlipPlace = true;
+                        renderPlaceGrid();
+                        
+                        if (correctPlacesFound === 2) {
+                            showMessage('🎉 YOU WON! Both Mumbai locations matched! 🎉');
+                        }
+                    }, 600);
+                } else {
+                    // NO MATCH - flip back
+                    setTimeout(() => {
+                        card1.flipped = false;
+                        card2.flipped = false;
+                        
+                        showMessage('❌ Not the same location... try again!');
+                        createFloatingEmoji('❌');
+                        
+                        flippedPlaces = [];
+                        canFlipPlace = true;
+                        renderPlaceGrid();
+                    }, 800);
+                }
+            }
+        }
+
+        function checkPlaceWin() {
+            if (correctPlacesFound === 2) {
+                showMessage('🎉 YOU WON, MY LOVE! 🎉');
+                createExplosion(80);
+                
+                document.getElementById('badge3').classList.remove('active');
+                document.getElementById('badge3').classList.add('completed');
+                document.getElementById('badge4').classList.add('active');
+                document.getElementById('level-name').innerHTML = 'Level 4: Find Ring';
+                
+                setTimeout(() => {
+                    document.getElementById('level3').classList.add('hidden');
+                    document.getElementById('level4').classList.remove('hidden');
+                    initRingGame();
+                }, 1800);
+            } else {
+                showMessage(`📍 Find ${2 - correctPlacesFound} more pair(s)! 📍`);
+            }
+        }
+
+        // ===== LEVEL 4 - RING FINDER =====
+        function initRingGame() {
+            ringAttempts = 3;
+            ringFound = false;
+            ringPosition = Math.floor(Math.random() * 9);
+            document.getElementById('ringCounter').innerHTML = 'Attempts: 3/3 ❤️';
+            document.getElementById('ringMessage').innerHTML = 'Choose a box, my love! One has our forever inside... 💝';
+            renderRingGrid();
+        }
+
+        function renderRingGrid() {
+            const grid = document.getElementById('ringGrid');
+            grid.innerHTML = '';
+            
+            for (let i = 0; i < 9; i++) {
+                const box = document.createElement('div');
+                box.className = 'ring-box';
+                box.innerHTML = '🎁';
+                box.onclick = () => openRingBox(i, box);
+                grid.appendChild(box);
+            }
+        }
+
+        function openRingBox(index, element) {
+            if (ringFound || ringAttempts <= 0) return;
+            
+            element.classList.add('open');
+            element.style.pointerEvents = 'none'; // Prevent re-clicking
+            
+            if (index === ringPosition) {
+                // FOUND THE RING! 💍
+                ringFound = true;
+                element.innerHTML = '💍';
+                element.classList.add('found');
+                
+                const cuteMessages = [
+                    '💍 YOU FOUND IT! Our forever starts now! 💍',
+                    '💍 YES! That\'s our ring, my love! 💍',
+                    '💍 Perfect! You found our future together! 💍'
+                ];
+                showMessage(cuteMessages[Math.floor(Math.random() * cuteMessages.length)]);
+                createExplosion(150);
+                
+                document.getElementById('ringMessage').innerHTML = '💍✨ You found the ring! ✨💍<br><span style="font-size: 1.3rem; font-family: \'Dancing Script\', cursive; margin-top: 10px; display: block;">Will you wear it forever? 💕</span>';
+                
+                // Add sparkles around the ring
+                for (let i = 0; i < 20; i++) {
+                    setTimeout(() => {
+                        createFloatingEmoji(['✨', '💎', '⭐', '🌟'][Math.floor(Math.random() * 4)]);
+                    }, i * 100);
+                }
+                
+                setTimeout(completeGame, 3000);
+            } else {
+                // Wrong box
+                ringAttempts--;
+                element.innerHTML = '❌';
+                
+                const wrongMessages = [
+                    ['🥺 Oops! Not here, sweetie... Try again! 💕', '🎁 Keep looking, my love! The ring is waiting for you! 💍'],
+                    ['😊 Almost there! Try another box, darling! ✨', '💝 Not this one, but you\'re doing great! Keep going! 🌹'],
+                    ['🤗 Close! The ring is in another box, love! 💕', '💖 Try again! Our forever is just one box away! 💍']
+                ];
+                
+                if (ringAttempts === 2) {
+                    document.getElementById('ringCounter').innerHTML = 'Attempts: 2/3 💕';
+                    document.getElementById('ringMessage').innerHTML = wrongMessages[0][Math.floor(Math.random() * 2)];
+                    showMessage('💝 2 chances left! You got this!');
+                } else if (ringAttempts === 1) {
+                    document.getElementById('ringCounter').innerHTML = 'Attempts: 1/3 💖';
+                    document.getElementById('ringMessage').innerHTML = wrongMessages[1][Math.floor(Math.random() * 2)];
+                    showMessage('💕 1 more try! Choose wisely, my love!');
+                    createFloatingEmoji('🤞');
+                } else if (ringAttempts === 0) {
+                    // Last chance - give a hint!
+                    document.getElementById('ringCounter').innerHTML = '💝 Bonus Try! 💝';
+                    document.getElementById('ringMessage').innerHTML = `💕 Okay my love, I\'ll help you! 💕<br><span style="font-size: 1.4rem; font-family: \'Dancing Script\', cursive; margin-top: 10px; display: block; color: #fff5e6;">Try box number ${ringPosition + 1}... 💍✨</span>`;
+                    ringAttempts = 1; // Give one bonus chance
+                    showMessage('💝 Here\'s a hint, sweetheart! 💝');
+                    
+                    // Highlight the correct box
+                    const allBoxes = document.querySelectorAll('.ring-box');
+                    allBoxes[ringPosition].style.animation = 'ringHint 1s infinite';
+                }
+                
+                createFloatingEmoji('😊');
+            }
+        }
+
+        function completeGame() {
+            document.getElementById('badge4').classList.remove('active');
+            document.getElementById('badge4').classList.add('completed');
+            document.getElementById('level-name').innerHTML = 'Forever & Ever';
+            
+            document.getElementById('level4').classList.add('hidden');
+            document.getElementById('finale').classList.remove('hidden');
+            
+            const finalMsg = document.getElementById('finalMessage');
+finalMsg.innerHTML = `
+    <p><strong>My Dearest Love,</strong></p>
+
+    <p>From the moment you came into my life, every day has felt like a beautiful dream. You are my sunshine on cloudy days, my calm in the storm, and my greatest joy. These three years with you have been the most precious chapters of my life — filled with laughter, gentle understanding, and a love that grows stronger with each passing moment.</p>
+
+    <p>The very first moment I saw you, I fell for you — truly and completely. The fact that you came into my life feels like the greatest blessing and luck I could ever receive. I could never have imagined that someone would support me the way you do. You stood by me not only in my bright days, but especially in my darkest ones. You were my shoulder when I felt weak, my strength when I felt lost, and my constant support when I needed it the most.</p>
+
+    <p>You stood up for me countless times. Even when I didn’t have a job, even when things weren’t perfect, you never left. You never made me feel small. Instead, you always made me feel special. That kind of love is rare… and I cherish it with all my heart.</p>
+
+    <p>When I think about our days living together, I get emotional. Those memories mean everything to me. The way we used to laugh every single day, play around like kids, and cook together in the kitchen — those moments were pure happiness. We made biryani, we made gulab jamun, we tried so many sweets together. Even in our differences, we found joy. Those simple, ordinary days became the most extraordinary moments of my life.</p>
+
+    <p>I want those days again. Not just for a while… but for my entire lifetime.</p>
+
+    <p>You said YES after ${noClickCount} hesitation(s)! You found all 9 of our precious memories in perfect order — each one a treasure that I hold close to my heart. You matched both pairs of our Mumbai locations together, proving that no matter where we are in this world, home is wherever you are. And you found the engagement ring — a symbol of my promise to love you, cherish you, and stand by you for all the days of my life.</p>
+
+    <p>I don’t just want more Valentine’s Days with you… I want every single day — every sunrise and every sunset, every laugh and every tear, every silly moment in the kitchen, every hug after a long day — as long as I get to share them with you.</p>
+
+    <p>Because without you, I am not complete. Without you, I am not me.</p>
+
+    <p>You are my best friend.<br>
+    My safe place.<br>
+    My soulmate.<br>
+    My forever.</p>
+
+    <p>So here I am, asking you once more with all my heart and soul: <strong>Will you marry me and make me the happiest person in the universe?</strong></p>
+
+    <p style="font-family: 'Dancing Script', cursive; font-size: 2.2rem; text-align: center; margin-top: 30px;">
+        Forever yours,<br>Your Love 💕
+    </p>
+
+    <p style="text-align:center; margin-top:15px;">And if your answer is yes… click on Celebrate 🌹</p>
+`;
+
+        }
+
+        // ===== ROSE BLAST - SMOOTH FALLING PETALS =====
+        function celebrateRoseBlast() {
+            showMessage('🌹🌹🌹 I LOVE YOU FOREVER, MY BUBU! 🌹🌹🌹');
+            
+            // Create container
+            const blastContainer = document.createElement('div');
+            blastContainer.className = 'rose-blast';
+            document.body.appendChild(blastContainer);
+
+            // Mix of emojis for variety
+            const celebrationEmojis = [
+                '🌹', '🌹', '🌹', '🌹', // More roses
+                '🌺', '🌸', '🌷', '💐', '🥀', // Flowers
+                '💕', '💖', '💗', '💝', '💞', // Hearts
+                '✨', '⭐', '🌟', '💫', // Sparkles
+                '🐻', '🐼', // Bubu bears
+                '💍', '💎' // Rings
+            ];
+
+            // Create petals in waves for smooth effect
+            let petalCount = 0;
+            const totalPetals = 150;
+            const waveInterval = setInterval(() => {
+                if (petalCount >= totalPetals) {
+                    clearInterval(waveInterval);
+                    setTimeout(() => blastContainer.remove(), 8000);
+                    return;
+                }
+
+                // Create 3-5 petals per wave
+                const petalsThisWave = Math.floor(Math.random() * 3) + 3;
+                for (let i = 0; i < petalsThisWave && petalCount < totalPetals; i++) {
+                    createFallingPetal(blastContainer, celebrationEmojis);
+                    petalCount++;
+                }
+            }, 80); // Wave every 80ms for smooth continuous effect
+        }
+
+        function createFallingPetal(container, emojiArray) {
+            const petal = document.createElement('div');
+            petal.className = 'rose-petal';
+            petal.innerHTML = emojiArray[Math.floor(Math.random() * emojiArray.length)];
+            
+            // Random position across screen
+            petal.style.left = Math.random() * 100 + '%';
+            petal.style.fontSize = (Math.random() * 1.5 + 1.2) + 'rem';
+            
+            // Random animation duration (slower = more graceful)
+            const duration = Math.random() * 3 + 4; // 4-7 seconds
+            petal.style.animationDuration = duration + 's';
+            
+            // Random horizontal drift
+            const drift = (Math.random() - 0.5) * 100; // -50 to 50px drift
+            petal.style.setProperty('--drift', drift + 'px');
+            
+            // Random delay for staggered effect
+            petal.style.animationDelay = Math.random() * 0.5 + 's';
+            
+            // Random rotation
+            petal.style.setProperty('--rotation', Math.random() * 360 + 'deg');
+            
+            container.appendChild(petal);
+            
+            // Remove after animation
+            setTimeout(() => petal.remove(), (duration + 0.5) * 1000);
+        }
+
+        // ===== HELPER FUNCTIONS =====
+        function showMessage(msg) {
+            const popup = document.createElement('div');
+            popup.className = 'message-popup';
+            popup.innerHTML = msg;
+            document.body.appendChild(popup);
+            setTimeout(() => popup.remove(), 2200);
+        }
+
+        function createFloatingEmoji(emoji) {
+            const el = document.createElement('div');
+            el.style.position = 'fixed';
+            el.style.left = Math.random() * 100 + '%';
+            el.style.bottom = '0';
+            el.style.fontSize = '35px';
+            el.style.zIndex = '9999';
+            el.style.pointerEvents = 'none';
+            el.innerHTML = emoji;
+            el.style.animation = 'floatUp 3.5s linear forwards';
+            document.body.appendChild(el);
+            setTimeout(() => el.remove(), 3500);
+        }
+
+        function createExplosion(count) {
+            const emojis = ['💕', '💗', '💓', '💖', '💘', '🌸', '🌹', '💝', '💞', '💍'];
+            for (let i = 0; i < count; i++) {
+                setTimeout(() => {
+                    createFloatingEmoji(emojis[Math.floor(Math.random() * emojis.length)]);
+                }, i * 25);
+            }
+        }
+
+        // ===== 3D BACKGROUND =====
+        function init3D() {
+            const scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x1a1a2e);
+            
+            const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            camera.position.z = 35;
+            
+            const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setClearColor(0x1a1a2e, 1);
+            document.getElementById('canvas-container').appendChild(renderer.domElement);
+            
+            const light1 = new THREE.PointLight(0xf093fb, 1.2);
+            light1.position.set(15, 15, 25);
+            scene.add(light1);
+            
+            const light2 = new THREE.PointLight(0xf5576c, 1.2);
+            light2.position.set(-15, -15, 25);
+            scene.add(light2);
+            
+            const ambientLight = new THREE.AmbientLight(0x404040);
+            scene.add(ambientLight);
+            
+            const hearts = [];
+            const geometry = new THREE.SphereGeometry(0.18, 10, 10);
+            
+            for (let i = 0; i < 60; i++) {
+                const material = new THREE.MeshStandardMaterial({ 
+                    color: new THREE.Color().setHSL(Math.random() * 0.1 + 0.95, 0.85, 0.65),
+                    emissive: new THREE.Color().setHSL(0.98, 0.8, 0.35),
+                    metalness: 0.3,
+                    roughness: 0.4
+                });
+                
+                const heart = new THREE.Mesh(geometry, material);
+                heart.position.x = (Math.random() - 0.5) * 50;
+                heart.position.y = (Math.random() - 0.5) * 50;
+                heart.position.z = (Math.random() - 0.5) * 35;
+                
+                heart.userData = {
+                    speedX: (Math.random() - 0.5) * 0.025,
+                    speedY: (Math.random() - 0.5) * 0.025,
+                    rotSpeed: Math.random() * 0.01
+                };
+                
+                scene.add(heart);
+                hearts.push(heart);
+            }
+            
+            function animate() {
+                requestAnimationFrame(animate);
+                
+                hearts.forEach(heart => {
+                    heart.position.x += heart.userData.speedX;
+                    heart.position.y += heart.userData.speedY;
+                    heart.rotation.x += heart.userData.rotSpeed;
+                    heart.rotation.y += heart.userData.rotSpeed;
+                    
+                    if (Math.abs(heart.position.x) > 30) heart.userData.speedX *= -1;
+                    if (Math.abs(heart.position.y) > 30) heart.userData.speedY *= -1;
+                });
+                
+                renderer.render(scene, camera);
+            }
+            
+            animate();
+            
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+        }
+
+        // ===== INITIALIZE =====
+        window.onload = function() {
+            init3D();
+            
+            const style = document.createElement('style');
+            style.innerHTML = `
+                @keyframes floatUp {
+                    0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+                    100% { transform: translateY(-110vh) rotate(360deg); opacity: 0; }
+                }
+            `;
+            document.head.appendChild(style);
+        };
+    </script>
+</body>
+</html>
